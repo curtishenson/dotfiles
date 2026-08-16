@@ -47,10 +47,26 @@ else
     while IFS=$' \t' read -r repo skills _rest; do
         case "${repo:-}" in '' | \#*) continue ;; esac
         [ -n "${skills:-}" ] || continue
+
+        # The CLI wants one --skill per name. A comma-joined list is taken as a
+        # single name, matches nothing, and it reports "No matching skills
+        # found" while listing the very skills you asked for.
+        skill_args=()
+        IFS=',' read -r -a skill_names <<<"$skills"
+        for name in "${skill_names[@]}"; do
+            [ -n "$name" ] || continue
+            skill_args+=(--skill "$name")
+        done
+        if [ ${#skill_args[@]} -eq 0 ]; then
+            warn "$repo has no skills listed — skipping"
+            continue
+        fi
+
         detail "$repo"
+        # The agent is 'claude-code'; plain 'claude' is rejected as invalid.
         # </dev/null matters: the loop is reading the manifest on stdin, and
         # anything npx reads from it would eat the remaining lines.
-        npx -y skills add "$repo" --global --agent claude --skill "$skills" --yes </dev/null ||
+        npx -y skills add "$repo" --global --agent claude-code "${skill_args[@]}" --yes </dev/null ||
             warn "$repo failed"
     done <"$DOTFILES/claude/skills.txt"
     success "skills restored to ~/.claude/skills"
