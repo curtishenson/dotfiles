@@ -26,6 +26,10 @@ stays put, and each file that would be replaced is listed with a choice of
 overwrite, back up, or skip — uppercase answers apply to everything remaining.
 Backups go to `~/.dotfiles-backup/<timestamp>/`, keeping their original paths.
 
+Overwrite replaces a file, never a folder of them. In the rare case where a
+directory sits at a path this repo deploys a file to, everything in it is
+unmanaged, so it is backed up instead of deleted and the run says so.
+
 If a whole folder is already a symlink from an earlier setup — `~/.config/fish`
 pointing into another dotfiles repo, as stow leaves it — that link is dealt
 with first, since writing files through it would edit the other repo. You get

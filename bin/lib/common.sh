@@ -197,10 +197,20 @@ link_file() {
                 detail "backed up $(tilde "$dest")"
                 ;;
             overwrite)
-                # Only a real directory needs clearing. For a file or a symlink
-                # the ln -sfn below swaps it in one step, with no moment where
-                # the destination is missing if this is interrupted.
-                [ -d "$dest" ] && [ ! -L "$dest" ] && rm -rf "$dest"
+                # A file or a symlink needs no clearing: the ln -sfn below
+                # swaps it in one step, with no moment where the destination is
+                # missing if this is interrupted.
+                #
+                # A real directory where the repo has a file is the one shape
+                # that has to go first, and it is moved rather than deleted.
+                # Overwrite means "replace what I manage"; everything inside
+                # such a directory is by definition unmanaged, and an rm -rf
+                # here would take it all — silently, and for a whole run at a
+                # time once O has set the policy.
+                if [ -d "$dest" ] && [ ! -L "$dest" ]; then
+                    back_up "$dest"
+                    warn "$(tilde "$dest") is a directory, not a file — backed up rather than deleted"
+                fi
                 ;;
         esac
         REPLACED=$((REPLACED + 1))
