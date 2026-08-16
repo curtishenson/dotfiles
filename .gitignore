@@ -24,3 +24,7 @@ config/herdr/.plugins.lock
 claude/plugins/installed_plugins.json
 claude/plugins/known_marketplaces.json
 claude/plugins/data/
+
+# Claude Code's per-machine overlay on settings.json — it writes permission
+# grants and local overrides here itself.
+claude/settings.local.json
