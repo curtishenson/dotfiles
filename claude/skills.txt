@@ -1,0 +1,22 @@
+# Agent skills, restored by bin/install-claude-code.
+#
+# Skills are managed by the `skills` CLI (https://skills.sh), not by this repo:
+# it clones each source into ~/.agents/skills and symlinks the ones you pick
+# into ~/.claude/skills. Those symlinks are machine state, so this manifest is
+# what gets committed instead. Each line is a GitHub source and the skills to
+# install from it:
+#
+#     <owner/repo>  <skill,skill,skill>
+#
+# After adding or removing a skill with the CLI, refresh this file so a new
+# machine gets the same set:
+#
+#     npx skills list
+#
+# ~/.agents/.skill-lock.json holds the full picture (source, path, commit hash)
+# for every skill on the machine, including ones not exposed to Claude.
+
+mattpocock/skills              ask-matt,code-review,codebase-design,diagnosing-bugs,domain-modeling,grill-me,grill-with-docs,grilling,handoff,implement,improve-codebase-architecture,prototype,research,setup-matt-pocock-skills,tdd,teach,to-spec,to-tickets,triage,wayfinder,writing-great-skills
+greensock/gsap-skills          gsap-core,gsap-frameworks,gsap-performance,gsap-plugins,gsap-react,gsap-scrolltrigger,gsap-timeline,gsap-utils
+addyosmani/web-quality-skills  accessibility,best-practices,core-web-vitals,performance,seo,web-quality-audit
+vercel-labs/skills             find-skills

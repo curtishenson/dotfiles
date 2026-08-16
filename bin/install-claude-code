@@ -1,0 +1,66 @@
+#!/bin/bash
+#
+# Install Claude Code and deploy claude/ to ~/.claude. Called by bin/install,
+# and safe to run on its own to refresh just this part.
+
+set -uo pipefail
+
+DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# shellcheck source=lib/common.sh
+source "$DOTFILES/bin/lib/common.sh"
+
+echo ""
+echo "Claude Code"
+echo "==========="
+
+# --- The CLI ----------------------------------------------------------------
+
+step "Installing Claude Code"
+if command -v claude >/dev/null 2>&1; then
+    success "already installed"
+elif command -v brew >/dev/null 2>&1; then
+    # Same cask the Brewfile pins, so this does not fight with brew bundle.
+    brew install --cask "claude-code@latest" || warn "cask install failed"
+else
+    warn "no Homebrew — using the standalone installer"
+    curl -fsSL https://claude.ai/install.sh | bash || warn "install failed"
+fi
+
+# --- Configuration ----------------------------------------------------------
+#
+# skills/ is excluded by tracked_files: those are the skills CLI's own
+# symlinks into ~/.agents/skills, and they only resolve from inside
+# ~/.claude/skills. They are rebuilt from claude/skills.txt below.
+
+step "Deploying ~/.claude"
+deploy_tree claude "$HOME/.claude"
+link_summary
+
+# --- Skills -----------------------------------------------------------------
+
+step "Skills"
+if ! command -v npx >/dev/null 2>&1; then
+    warn "skipped — no npx. Install node, then rerun this script."
+elif [ ! -f "$DOTFILES/claude/skills.txt" ]; then
+    warn "skipped — claude/skills.txt is missing"
+else
+    while IFS=$' \t' read -r repo skills _rest; do
+        case "${repo:-}" in '' | \#*) continue ;; esac
+        [ -n "${skills:-}" ] || continue
+        detail "$repo"
+        # </dev/null matters: the loop is reading the manifest on stdin, and
+        # anything npx reads from it would eat the remaining lines.
+        npx -y skills add "$repo" --global --agent claude --skill "$skills" --yes </dev/null ||
+            warn "$repo failed"
+    done <"$DOTFILES/claude/skills.txt"
+    success "skills restored to ~/.claude/skills"
+fi
+
+# --- Done -------------------------------------------------------------------
+
+echo ""
+success "Claude Code ready"
+echo ""
+echo "  Plugins and marketplaces listed in settings.json are installed by"
+echo "  Claude Code itself on first launch. Start it with: claude"
+echo ""

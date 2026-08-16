@@ -1,0 +1,5 @@
+theme = "Catppuccin Mocha"
+font-family = "Hack Nerd Font Mono"
+
+# "true" only copies to the X11 selection clipboard, not Cmd+V's clipboard.
+copy-on-select = clipboard

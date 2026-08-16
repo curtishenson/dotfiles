@@ -1,0 +1,11 @@
+id = "curtis.dev-layout"
+name = "Dev Layout Bootstrap"
+version = "0.1.0"
+min_herdr_version = "0.7.0"
+description = "Create a three-pane workspace: two stacked panes on the left, one full-height pane on the right."
+platforms = ["linux", "macos"]
+
+[[actions]]
+id = "setup"
+title = "Set up dev layout"
+command = ["lua", "setup.lua"]

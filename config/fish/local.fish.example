@@ -1,0 +1,12 @@
+# Copy to local.fish (gitignored) and fill in per machine:
+#
+#     cp local.fish.example local.fish
+#
+# For anything that is specific to one machine or one person, and so does not
+# belong in version control.
+
+# AWS profile — will fail with ProfileNotFound on a machine without it.
+set -gx AWS_PROFILE curtis
+
+# Tailscale auth key — https://login.tailscale.com/admin/settings/keys
+set -gx TS_AUTHKEY ""

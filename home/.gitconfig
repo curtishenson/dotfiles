@@ -1,0 +1,25 @@
+[core]
+	excludesfile = ~/.gitignore_global
+	autocrlf = false
+
+[user]
+	name = Curtis Henson
+	email = svenhenson@gmail.com
+
+[fetch]
+	prune = true
+
+[pull]
+	rebase = false
+
+[init]
+	defaultBranch = main
+
+[includeIf "gitdir:~/kraftwerk/"]
+	path = ~/.gitconfig-work
+
+[includeIf "hasconfig:remote.*.url:git@github.com:Kraftwerk-Design/**"]
+	path = ~/.gitconfig-work
+
+[includeIf "hasconfig:remote.*.url:https://github.com/Kraftwerk-Design/**"]
+	path = ~/.gitconfig-work

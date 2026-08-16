@@ -1,0 +1,178 @@
+#!/bin/bash
+#
+# Set up a machine from this repo. Safe to re-run: everything is checked before
+# it is done, and anything already in place is left alone unless you say
+# otherwise.
+
+set -uo pipefail
+
+DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# shellcheck source=lib/common.sh
+source "$DOTFILES/bin/lib/common.sh"
+
+RUN_BUNDLE=no
+
+echo ""
+echo "Install dotfiles"
+echo "================"
+echo ""
+echo "  from  $(tilde "$DOTFILES")"
+echo ""
+echo "  This deploys $(tilde "$DOTFILES/home") → ~, config → ~/.config and"
+echo "  claude → ~/.claude as symlinks, installs Homebrew, fish, git and node,"
+echo "  and optionally the rest of the Brewfile and Claude Code."
+echo ""
+echo "  Files are linked one at a time, so unmanaged files in those folders"
+echo "  stay put. You will be asked about each existing file it would replace."
+echo ""
+
+if ! confirm "Continue?"; then
+    echo ""
+    warn "Cancelled"
+    echo ""
+    exit 0
+fi
+
+# Asked for once, up front, rather than in the middle of a long install.
+# Homebrew and chsh both want it.
+sudo -v
+
+# --- Homebrew ---------------------------------------------------------------
+
+step "Homebrew"
+if command -v brew >/dev/null 2>&1; then
+    success "already installed"
+else
+    # The installer pulls in the Xcode command line tools (and so git) itself.
+    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)" ||
+        warn "Homebrew install failed"
+fi
+
+# Put brew on PATH for the rest of this script. Nothing is appended to a shell
+# profile: the login shell here is fish, and config/fish/conf.d/path.fish
+# already declares /opt/homebrew/bin.
+if ! command -v brew >/dev/null 2>&1; then
+    for candidate in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+        if [ -x "$candidate" ]; then
+            eval "$("$candidate" shellenv)"
+            break
+        fi
+    done
+fi
+
+command -v brew >/dev/null 2>&1 || warn "brew still not on PATH — package steps will be skipped"
+
+# --- Core packages ----------------------------------------------------------
+#
+# fish, git and node are installed before anything else because the rest of
+# this script needs them: git to enumerate what to deploy, node for the npm
+# and skills steps, fish for the login shell.
+
+step "Core packages"
+if command -v brew >/dev/null 2>&1; then
+    for formula in fish git node; do
+        if brew list --formula "$formula" >/dev/null 2>&1; then
+            detail "$formula already installed"
+        else
+            brew install "$formula" || warn "$formula install failed"
+        fi
+    done
+    success "fish, git, node"
+else
+    warn "skipped — no brew"
+fi
+
+# --- Symlinks ---------------------------------------------------------------
+
+step "Symlinks"
+deploy_tree home "$HOME"
+deploy_tree config "$HOME/.config"
+deploy_tree claude "$HOME/.claude"
+link_summary
+
+# Machine-specific and gitignored, so it is copied rather than linked — this is
+# the one file you are meant to edit in place.
+if [ ! -f "$HOME/.config/fish/local.fish" ]; then
+    cp "$DOTFILES/config/fish/local.fish.example" "$HOME/.config/fish/local.fish"
+    success "seeded ~/.config/fish/local.fish — fill in AWS_PROFILE and TS_AUTHKEY"
+fi
+
+# --- Brewfile ---------------------------------------------------------------
+
+step "Brewfile"
+if command -v brew >/dev/null 2>&1; then
+    detail "$(grep -cE '^(brew|cask) ' "$DOTFILES/home/Brewfile") formulae and casks — this takes a while"
+    if confirm "Install everything in the Brewfile?"; then
+        # --file explicitly, so this does not depend on ~/Brewfile having been
+        # linked a moment ago.
+        brew bundle install --file "$DOTFILES/home/Brewfile" ||
+            warn "some packages failed — rerun 'brew bundle install' to see which"
+        success "Brewfile processed"
+    else
+        RUN_BUNDLE=yes
+        detail "skipped"
+    fi
+else
+    warn "skipped — no brew"
+fi
+
+# --- Login shell ------------------------------------------------------------
+
+step "Login shell"
+FISH_PATH="$(command -v fish || true)"
+if [ -z "$FISH_PATH" ]; then
+    warn "fish not installed — skipping"
+elif [ "${SHELL:-}" = "$FISH_PATH" ]; then
+    success "already fish"
+elif confirm "Make $FISH_PATH your login shell?"; then
+    grep -qxF "$FISH_PATH" /etc/shells || echo "$FISH_PATH" | sudo tee -a /etc/shells >/dev/null
+    chsh -s "$FISH_PATH" && success "login shell set to fish — takes effect in a new terminal"
+else
+    detail "left as ${SHELL:-unknown}"
+fi
+
+# --- Global npm packages ----------------------------------------------------
+
+step "agent-browser"
+if command -v npm >/dev/null 2>&1; then
+    if npm install -g agent-browser; then
+        success "installed"
+    else
+        warn "agent-browser install failed"
+    fi
+else
+    warn "skipped — no npm"
+fi
+
+# --- Claude Code ------------------------------------------------------------
+
+step "Claude Code"
+if confirm "Install and configure Claude Code?"; then
+    # Conflict answers carry over, so a "same for all" choice made above is not
+    # asked again in the second script.
+    LINK_POLICY="$LINK_POLICY" bash "$DOTFILES/bin/install-claude-code" ||
+        warn "Claude Code setup had problems"
+else
+    detail "skipped — run bin/install-claude-code later"
+fi
+
+# --- Done -------------------------------------------------------------------
+
+echo ""
+success "Done"
+step "Next steps"
+echo ""
+echo "  • Clear fish's own PATH store, once per machine, from a fish prompt:"
+echo "        set -Ue fish_user_paths"
+echo "    Kept manual on purpose — see config/fish/README.md."
+echo ""
+echo "  • Fill in ~/.config/fish/local.fish (AWS_PROFILE, TS_AUTHKEY)."
+echo ""
+echo "  • Relink the herdr plugin, which records absolute paths:"
+echo "        herdr plugin link ~/.config/herdr/plugins/dev-layout"
+echo ""
+if [ "$RUN_BUNDLE" = yes ]; then
+    echo "  • Install the remaining packages:"
+    echo "        brew bundle install"
+    echo ""
+fi

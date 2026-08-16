@@ -1,0 +1,19 @@
+onboarding = false
+
+[ui]
+show_agent_labels_on_pane_borders = false
+
+[theme]
+name = "catppuccin"
+
+[keys]
+new_workspace = "prefix+n"
+next_tab = "prefix+shift+n"
+
+# Dev Layout Bootstrap plugin (curtis.dev-layout): prefix+d sets up the
+# two-left-stacked / one-right layout in the current pane.
+[[keys.command]]
+key = "prefix+d"
+type = "plugin_action"
+command = "curtis.dev-layout.setup"
+description = "Set up dev layout"

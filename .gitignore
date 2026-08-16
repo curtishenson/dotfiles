@@ -1,0 +1,26 @@
+# Never commit secrets
+**/credentials*
+**/*token*
+**/*.pem
+**/id_*
+!**/id_*.pub
+.DS_Store
+
+# Machine-local config and secrets. Templates (*.example) are committed;
+# the real files are not.
+config/fish/local.fish
+**/secrets*
+!**/*.example
+
+# fish rewrites this itself; it is machine state, not config.
+config/fish/fish_variables
+
+# herdr writes these when a plugin is linked
+config/herdr/plugins.json
+config/herdr/.plugins.lock
+
+# Claude Code writes these itself; they're regenerated lockfile/cache state
+# derived from claude/settings.json, not hand-authored config.
+claude/plugins/installed_plugins.json
+claude/plugins/known_marketplaces.json
+claude/plugins/data/

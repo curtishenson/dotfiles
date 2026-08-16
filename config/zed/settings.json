@@ -1,0 +1,81 @@
+// Zed settings
+//
+// For information on how to configure Zed, see the Zed
+// documentation: https://zed.dev/docs/configuring-zed
+//
+// To see all of Zed's default settings without changing your
+// custom settings, run the `open default settings` command
+// from the command palette or from `Zed` application menu.
+{
+  // Editor Settings
+  // ---------------------------------
+  "default_open_behavior": "new_window",
+  "cli_default_open_behavior": "new_window",
+  "theme": "Catppuccin Macchiato",
+  "vim_mode": true,
+  "ui_font_size": 16,
+  "buffer_font_size": 17,
+  "tab_size": 2,
+  "prettier": {
+    "allowed": true,
+  },
+  "sticky_scroll": {
+    "enabled": true,
+  },
+  "relative_line_numbers": "enabled",
+
+  // Layout Settings
+  // ---------------------------------
+  "outline_panel": {
+    "dock": "left",
+  },
+  "collaboration_panel": {
+    "dock": "left",
+  },
+  "agent": {
+    "dock": "right",
+    "favorite_models": [],
+    "model_parameters": [],
+  },
+  "git_panel": {
+    "dock": "left",
+  },
+  "project_panel": {
+    "dock": "right",
+  },
+  "tab_bar": {
+    // Whether or not to show the navigation history buttons.
+    "show_nav_history_buttons": false,
+  },
+
+  // Language Settings
+  // ---------------------------------
+  "languages": {
+    "PHP": {
+      "tab_size": 4,
+    },
+    "TSX": {"format_on_save": "on"},
+    "CSS": {
+      "language_servers": [
+        "tailwindcss-intellisense-css",
+        "!vscode-css-language-server",
+        "...",
+      ],
+    },
+    // Get emmet working in twig
+    "Twig": {
+      "format_on_save":"on",
+      "language_servers": [
+        "twiggy-language-server",
+        "tailwindcss-language-server",
+        "vscode-html-language-server",
+        "emmet-language-server",
+      ],
+      // Isn't working
+      // "formatter": "prettier",
+      // "prettier": {
+      //   "plugins": ["@zackad/prettier-plugin-twig"],
+      // },
+    },
+  },
+}

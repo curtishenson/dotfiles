@@ -1,0 +1,93 @@
+{
+  "Import Icon Macro": {
+    "prefix": "impicons",
+    "body": [
+      "{% import \"_macros/icons\" as ${1:icons} %}"
+    ],
+    "description": "Import the icons macro"
+  },
+
+  "Import Images Macro": {
+    "prefix": "impimg",
+    "body": [
+      "{% import \"_macros/images\" as ${1:images} %}"
+    ],
+    "description": "Import the images macro"
+  },
+
+  "Import Components Macro": {
+    "prefix": "impcomp",
+    "body": [
+      "{% import \"_components\" as ${1:components} %}"
+    ],
+    "description": "Import the components macro"
+  },
+
+  "Icon output": {
+    "prefix": "icon",
+    "body": [
+      "{{ icons.icon('$1'$0) }}"
+    ],
+    "description": "Use the icons macro"
+  },
+
+  "Power Pack Image output": {
+    "prefix": "ppimg",
+    "body": [
+      "{{",
+      "  ppimg(image, [${1:300, 4000}, ${2:3/4}], {",
+      "    sizes: '(min-width: 768px) $4, ${5:100vw}',",
+      "    class: '$6',",
+      "  })",
+      "}}"
+    ],
+    "description": "Use the power pack image macro"
+  },
+
+  "Power Pack Picture output": {
+    "prefix": "pppic",
+    "body": [
+      "{{",
+      "  pppicture([",
+      "    [image, [${3:1000, 4000}, ${4:16/9}], ${5:768}],",
+      "    [image, [${1:600, 2000}, ${2:3/4}]],",
+      "  ],",
+      "  {",
+      "    sizes: '(min-width: 768px) ${6:50vw}, ${7:100vw}',",
+      "    class: '$8',",
+      "  })",
+      "}}"
+    ],
+    "description": "Use the power pack picture macro"
+  },
+
+  "Image output": {
+    "prefix": "imgmacro",
+    "body": [
+      "{{ images.image($1$0) }}"
+    ],
+    "description": "Use the images macro"
+  },
+
+  "Eager Load Entry": {
+    "prefix": "eager",
+    "body": [
+      "{% do craft.app.elements.eagerLoadElements(",
+          "className(entry),",
+          "[entry],",
+          "[${1:'assetsField', 'categoriesField.assetField', 'matrixField.blockType:assetsField'}]",
+      ") %}"
+    ],
+    "description": "Eager load elements"
+  },
+
+  "Prettier Ignore": {
+    "prefix": "pign",
+    "body": [
+      "{# prettier-ignore-start #}",
+      " $CLIPBOARD${1}",
+      "{# prettier-ignore-end #}"
+    ],
+    "description": "Add prettier ignore directive"
+  }
+}
