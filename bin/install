@@ -65,8 +65,8 @@ command -v brew >/dev/null 2>&1 || warn "brew still not on PATH — package step
 # --- Core packages ----------------------------------------------------------
 #
 # fish, git and node are installed before anything else because the rest of
-# this script needs them: git to enumerate what to deploy, node for the npm
-# and skills steps, fish for the login shell.
+# this script needs them: git to enumerate what to deploy, node for the skills
+# step, fish for the login shell.
 
 step "Core packages"
 if command -v brew >/dev/null 2>&1; then
@@ -129,19 +129,6 @@ elif confirm "Make $FISH_PATH your login shell?"; then
     chsh -s "$FISH_PATH" && success "login shell set to fish — takes effect in a new terminal"
 else
     detail "left as ${SHELL:-unknown}"
-fi
-
-# --- Global npm packages ----------------------------------------------------
-
-step "agent-browser"
-if command -v npm >/dev/null 2>&1; then
-    if npm install -g agent-browser; then
-        success "installed"
-    else
-        warn "agent-browser install failed"
-    fi
-else
-    warn "skipped — no npm"
 fi
 
 # --- Claude Code ------------------------------------------------------------
