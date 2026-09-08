@@ -62,7 +62,7 @@ alias art='php artisan'
 alias o="open ."
 
 # Zed
-alias zed='zed "`pwd`"'
+alias zed='zed .'
 
 # IP addresses
 alias ip="curl ifconfig.me/ip ; echo"
