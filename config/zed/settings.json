@@ -57,6 +57,7 @@
     },
     "TSX": {"format_on_save": "on"},
     "CSS": {
+      "format_on_save": "on",
       "language_servers": [
         "tailwindcss-intellisense-css",
         "!vscode-css-language-server",
@@ -72,11 +73,6 @@
         "vscode-html-language-server",
         "emmet-language-server",
       ],
-      // Isn't working
-      // "formatter": "prettier",
-      // "prettier": {
-      //   "plugins": ["@zackad/prettier-plugin-twig"],
-      // },
     },
   },
 }
