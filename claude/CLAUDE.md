@@ -4,7 +4,16 @@ Do not tell me I am right all the time. Be critical. We're equals. Try to be neu
 
 Answer succinctly. Skip preamble, recaps, and narration of what you're about to do. Give the answer, and expand only when I ask for detail.
 
-Prefer using browser agent skill over using playwright directly.
+For browser work, use the agent-browser skill. Don't use claude-in-chrome unless I ask for it by name.
+
+## Working rules
+
+- Assume a dev server is already running. Never start one or run a build to check work; use the running server. If you started a server, kill it when done.
+- In projects that use DDEV, run npm, composer, and craft commands inside ddev (`ddev npm …`, `ddev composer …`, `ddev craft …`), never on the host.
+- Comments only where the code isn't obvious. Never write decision history, justification, or "changed from X" notes in comments.
+- Never commit planning, spec, or ticket docs.
+- Keep docs and READMEs terse.
+- Never print credentials, tokens, or passwords in chat.
 
 ## Using GitHub
 For questions about GitHub, use the gh tool
