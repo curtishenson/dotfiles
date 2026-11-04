@@ -1,6 +1,6 @@
 {
   "env": {
-    "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "100",
+    "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "150",
     "CLAUDE_CODE_DISABLE_1M_CONTEXT": "1",
     "CLAUDE_CODE_SUPPRESS_SESSION_ATTRIBUTION": "1"
   },
@@ -65,7 +65,8 @@
     "craftcms-claude-skills@craftcms-claude-skills": true,
     "figma@claude-plugins-official": true,
     "php-lsp@claude-plugins-official": false,
-    "typescript-lsp@claude-plugins-official": false
+    "typescript-lsp@claude-plugins-official": false,
+    "aws-core@claude-plugins-official": true
   },
   "extraKnownMarketplaces": {
     "craftcms-claude-skills": {
@@ -78,8 +79,15 @@
   },
   "outputStyle": "Concise",
   "effortLevel": "high",
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "effortLevel": "high"
+    }
+  },
   "tui": "fullscreen",
   "skipDangerousModePermissionPrompt": true,
+  "skipWorkflowUsageWarning": true,
+  "switchModelsOnFlag": false,
   "remoteControlAtStartup": true,
   "agentPushNotifEnabled": true,
   "skipAutoPermissionPrompt": true
